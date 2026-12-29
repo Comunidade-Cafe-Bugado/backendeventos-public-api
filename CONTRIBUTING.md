@@ -262,6 +262,8 @@ Em todo PR e push para `develop`/`main`, o workflow `CI`
   depois do merge, e esta checagem pega antes uma atualização incompatível das
   ferramentas de release
 - **`build`** — `prisma generate` + `nest build`
+- **`auditoria`** — falha se uma dependência de produção tiver vulnerabilidade
+  alta ou crítica (`pnpm audit --prod --audit-level high`).
 - **`unit-tests`** — testes unitários com cobertura mínima obrigatória
 - **`e2e-tests`** — testes end-to-end
 - **`db-schema`** — confere se `docker/postgres/init/01-schema.sql` está em
@@ -283,7 +285,7 @@ mas gera alertas na aba **Security** do repositório.
 
 | Branch | Aprovações | Checks obrigatórios | Como entra |
 |---|---|---|---|
-| `develop` | **1** | `lint`, `build`, `unit-tests`, `e2e-tests`, `db-schema`, `smoke-local`, `pr-title`, `Vercel` | **squash** |
+| `develop` | **1** | `lint`, `auditoria`, `build`, `unit-tests`, `e2e-tests`, `db-schema`, `smoke-local`, `pr-title`, `Vercel` | **squash** |
 | `main` | **2** | os da `develop` + `Origem do PR` | **merge commit**, nunca squash |
 
 As conversas do review precisam estar resolvidas.
