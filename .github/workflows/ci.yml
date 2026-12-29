@@ -59,6 +59,28 @@ jobs:
       - name: Conferir geração das notas de release
         run: pnpm check:release-notes
 
+  # Só falhas altas ou críticas do que vai para produção bloqueiam. As de
+  # ferramentas de desenvolvimento chegam pelos alertas do Dependabot.
+  auditoria:
+    name: auditoria
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.x'
+
+      - name: Setup pnpm
+        run: npm install -g pnpm@12.30.1
+
+      # Lê só o pnpm-lock.yaml, então não precisa instalar as dependências.
+      - name: Auditar dependências de produção
+        run: pnpm audit --prod --audit-level high
+
   build:
     name: build
     runs-on: ubuntu-latest
@@ -225,7 +247,7 @@ jobs:
   release:
     name: release
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [lint, build, unit-tests, e2e-tests, db-schema, smoke-local]
+    needs: [lint, auditoria, build, unit-tests, e2e-tests, db-schema, smoke-local]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # O GITHUB_TOKEN deste job continua somente leitura: a tag e a

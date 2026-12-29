@@ -1,8 +1,8 @@
 # CODEOWNERS
 #
-# Define quem é solicitado automaticamente como revisor de uma PR. Com
-# "Require review from Code Owners" ativo na proteção da branch `main`,
-# o merge fica bloqueado até esse dono aprovar.
+# Define quem é solicitado automaticamente como revisor de uma PR. As regras da
+# `develop` (1 aprovação) e da `main` (2 aprovações) não exigem que ela venha
+# do dono: "Require review from Code Owners" está desligado.
 #
 # Hoje há um único responsável pelo repositório inteiro. Quando o time
 # crescer, substitua a linha abaixo por regras mais específicas por pasta.

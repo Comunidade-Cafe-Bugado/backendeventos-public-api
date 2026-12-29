@@ -262,6 +262,8 @@ Em todo PR e push para `develop`/`main`, o workflow `CI`
   depois do merge, e esta checagem pega antes uma atualização incompatível das
   ferramentas de release
 - **`build`** — `prisma generate` + `nest build`
+- **`auditoria`** — falha se uma dependência de produção tiver vulnerabilidade
+  alta ou crítica (`pnpm audit --prod --audit-level high`).
 - **`unit-tests`** — testes unitários com cobertura mínima obrigatória
 - **`e2e-tests`** — testes end-to-end
 - **`db-schema`** — confere se `docker/postgres/init/01-schema.sql` está em
@@ -269,7 +271,7 @@ Em todo PR e push para `develop`/`main`, o workflow `CI`
 - **`smoke-local`** — sobe o Postgres local (schema + seed), inicia a API e
   roda `pnpm test:smoke` contra ela
 - **`release`** — só em push para a `main`, depois dos
-  seis acima: gera a release (veja "Versionamento e releases")
+  sete acima: gera a release (veja "Versionamento e releases")
 
 Em PRs com destino `main`, o workflow `Origem do PR`
 (`.github/workflows/origem-pr.yml`) também roda e bloqueia o merge
@@ -283,7 +285,7 @@ mas gera alertas na aba **Security** do repositório.
 
 | Branch | Aprovações | Checks obrigatórios | Como entra |
 |---|---|---|---|
-| `develop` | **1** | `lint`, `build`, `unit-tests`, `e2e-tests`, `db-schema`, `smoke-local`, `pr-title`, `Vercel` | **squash** |
+| `develop` | **1** | `lint`, `auditoria`, `build`, `unit-tests`, `e2e-tests`, `db-schema`, `smoke-local`, `pr-title`, `Vercel` | **squash** |
 | `main` | **2** | os da `develop` + `Origem do PR` | **merge commit**, nunca squash |
 
 As conversas do review precisam estar resolvidas.
