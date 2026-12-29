@@ -271,7 +271,7 @@ Em todo PR e push para `develop`/`main`, o workflow `CI`
 - **`smoke-local`** — sobe o Postgres local (schema + seed), inicia a API e
   roda `pnpm test:smoke` contra ela
 - **`release`** — só em push para a `main`, depois dos
-  seis acima: gera a release (veja "Versionamento e releases")
+  sete acima: gera a release (veja "Versionamento e releases")
 
 Em PRs com destino `main`, o workflow `Origem do PR`
 (`.github/workflows/origem-pr.yml`) também roda e bloqueia o merge
