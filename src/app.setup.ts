@@ -88,10 +88,14 @@ export function configureApp(app: INestApplication): void {
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Eventos Café Bugado — Public API')
     .setDescription(
-      'API pública read-only de eventos, consumida pelo frontend agendas_eventos. ' +
-        'Independente do backendeventos (FastAPI); lê do mesmo Postgres com uma role somente-leitura.',
+      'API pública read-only de eventos, consumida pelo site de eventos (repositório eventos). ' +
+        'Independente da eventosBackend (FastAPI); lê do mesmo Postgres com uma role somente-leitura.',
     )
     .setVersion('1.0')
+    // O endereço relativo vem primeiro: assim o "Try it out" chama o próprio
+    // ambiente aberto, e não a produção. O segundo serve para Postman e afins.
+    .addServer('/', 'Ambiente atual')
+    .addServer('https://v3.api.eventoscafebugado.cafebugado.com.br', 'Produção')
     .build();
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('docs', app, document, {

@@ -16,7 +16,11 @@ export class ListUpcomingQueryDto {
   @Max(UPCOMING_LIST_LIMIT)
   limit?: number;
 
-  @ApiPropertyOptional({ minimum: 0, default: 0 })
+  @ApiPropertyOptional({
+    minimum: 0,
+    default: 0,
+    description: 'Quantos eventos pular, para paginar.',
+  })
   @IsOptional()
   @Type(() => Number)
   @IsInt()

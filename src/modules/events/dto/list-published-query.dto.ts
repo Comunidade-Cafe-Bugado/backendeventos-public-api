@@ -23,7 +23,11 @@ export class ListPublishedQueryDto {
   @Max(100)
   limit?: number;
 
-  @ApiPropertyOptional({ minimum: 0, default: 0 })
+  @ApiPropertyOptional({
+    minimum: 0,
+    default: 0,
+    description: 'Quantos eventos pular, para paginar.',
+  })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
