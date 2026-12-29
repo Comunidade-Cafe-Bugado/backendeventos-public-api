@@ -62,6 +62,9 @@ Encontrou um problema? Quem é do time pode abrir uma [issue](https://github.com
 - Dario Reis ([@darioreisjr](https://github.com/darioreisjr), [@darioreispro](https://github.com/darioreispro))
 - Gabrielly Nascimento ([@gabriellyfn](https://github.com/gabriellyfn))
 - Mateus Madeira ([@mafemad](https://github.com/mafemad))
+- Alessandra Batista ([@AlessandraBatistaJ](https://github.com/AlessandraBatistaJ))
+- Arthur Oliveira ([@Arthur0li](https://github.com/Arthur0li))
+- Caroline Freitas Alegre ([@carolinefreitasalegre](https://github.com/carolinefreitasalegre))
 - Café Bugado ([@cafebugado](https://github.com/cafebugado))
 
 Veja também [todas as pessoas que contribuíram](https://github.com/Comunidade-Cafe-Bugado/backendeventos-public-api/graphs/contributors).
