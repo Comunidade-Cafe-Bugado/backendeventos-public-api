@@ -72,6 +72,14 @@ updates:
       # writer 9. O `pnpm check:release-notes` do CI confirma.
       - dependency-name: "conventional-changelog-conventionalcommits"
         versions: [">=10.0.0"]
+      # O semantic-release 26 exige Node 26.13+, e o CI usa o 22 (ver .nvmrc): o
+      # job `release` abortaria na main (#163). O CI do PR não pega isso, porque
+      # o `release` é pulado em PR. Liberar quando o projeto passar para o Node 26.
+      - dependency-name: "semantic-release"
+        versions: [">=26.0.0"]
+      # Acompanha o semantic-release: o 15 também exige Node 26.13+.
+      - dependency-name: "@semantic-release/release-notes-generator"
+        versions: [">=15.0.0"]
     commit-message:
       prefix: "chore"
       include: "scope"
