@@ -31,7 +31,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     if (status >= INTERNAL_SERVER_ERROR_STATUS) {
       this.logger.error(
-        `${request.method} ${request.url}`,
+        `Erro ${status} em ${request.method} ${request.url.split('?', 1)[0]}`,
         exception instanceof Error ? exception.stack : undefined,
       );
     }

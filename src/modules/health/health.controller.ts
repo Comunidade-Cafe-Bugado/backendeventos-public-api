@@ -9,15 +9,14 @@ import {
   ApiServiceUnavailableResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import {
-  ApiRateLimited,
-  ApiSummary,
-} from '../../common/decorators/api-docs.decorator';
+import { SkipThrottle } from '@nestjs/throttler';
+import { ApiSummary } from '../../common/decorators/api-docs.decorator';
 import { ErrorResponseDto } from '../../common/dto/error-response.dto';
 import { PrismaService } from '../../prisma/prisma.service';
 
 @ApiTags('health')
-@ApiRateLimited()
+// Os monitores externos não podem ser barrados pelo limite de requisições.
+@SkipThrottle()
 @Controller('health')
 export class HealthController {
   private readonly logger = new Logger(HealthController.name);

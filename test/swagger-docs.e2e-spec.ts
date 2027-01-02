@@ -71,8 +71,10 @@ describe('Documentação do Swagger (/docs-json)', () => {
     ).toEqual([]);
   });
 
-  it('toda rota documenta o 429', () => {
-    expect(incomplete((operation) => !!operation.responses['429'])).toEqual([]);
+  it('toda rota documenta o 429, menos o /health, que não tem limite', () => {
+    expect(incomplete((operation) => !!operation.responses['429'])).toEqual([
+      'GET /health',
+    ]);
   });
 
   it('todo erro documentado usa o ErrorResponseDto', () => {
