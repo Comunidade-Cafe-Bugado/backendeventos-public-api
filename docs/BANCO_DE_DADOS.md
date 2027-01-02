@@ -18,9 +18,10 @@ Como criar ou mudar algo no banco e levar a mudança do seu computador até a pr
 | Banco | Quem usa | Dados | Como recebe a mudança |
 |---|---|---|---|
 | **Local** | Cada pessoa, no próprio Docker | Fictícios | `pnpm db:reset` |
-| **Produção** | A `main` **e a `develop`** desta API, o site e o painel | Reais | À mão, pela migração do `eventosBackend` |
+| **`eventos-dev`** | A `develop` e os previews de PR desta API, e os previews do `eventosBackend` | Fictícios, compartilhados | À mão, pela migração do `eventosBackend` |
+| **Produção** | A `main` desta API, o site e o painel | Reais | À mão, pela migração do `eventosBackend` |
 
-Atenção: a `develop` lê o banco de **produção**. Por isso, a mudança precisa estar em produção **antes do merge na `develop`**, e não só antes da `main`. O `eventos-dev`, usado nos previews do `eventosBackend`, não é usado aqui.
+Cada mudança passa primeiro pelo `eventos-dev` e depois pela produção, sempre **antes** do código que precisa dela.
 
 O deploy não altera o banco, e o usuário desta API não tem permissão para isso. Não use `prisma migrate` nem `prisma db push`.
 
@@ -29,8 +30,9 @@ O deploy não altera o banco, e o usuário desta API não tem permissão para is
 1. Criar a migração no `eventosBackend`, já com a leitura liberada para esta API.
 2. Acompanhar a mudança neste repositório e testar no banco local.
 3. Abrir o PR aqui, com o link do PR de lá.
-4. Esperar a migração ser aplicada em produção.
-5. Fazer o merge na `develop`, conferir e publicar na `main`.
+4. Esperar a migração ser aplicada no `eventos-dev` e testar no preview do PR.
+5. Fazer o merge na `develop`.
+6. Esperar a migração ser aplicada em produção e publicar na `main`.
 
 ## 1. No `eventosBackend`
 
@@ -54,7 +56,7 @@ $do$
 
 - **São duas permissões.** Sem o `GRANT`, a API responde erro. Sem a `POLICY`, ela responde uma **lista vazia, sem erro nenhum**.
 - **`USING (true)` libera todas as linhas.** Se parte dos dados não é pública, filtre: `USING (status = 'publicado')`.
-- **O `IF EXISTS` é necessário**, porque o usuário `public_api_readonly` não existe no banco local do `eventosBackend`.
+- **O `IF EXISTS` é necessário**, porque o usuário `public_api_readonly` só existe no `eventos-dev` e em produção, e não no banco local do `eventosBackend`.
 - **O banco local daqui não mostra esse problema**, porque nele a leitura já vem toda liberada.
 
 ### Testar esta API com a migração
@@ -124,15 +126,15 @@ Edite o `04-seed.sql`, rode `pnpm db:reset` e `pnpm test:smoke`. Se mudou a quan
 Diga na descrição:
 
 - o link do PR da migração no `eventosBackend`;
-- se ela já foi aplicada em produção;
+- se ela já foi aplicada no `eventos-dev` e em produção;
 - se a tabela é nova, que as duas permissões foram incluídas.
 
-O CI confere se o `01-schema.sql` está em dia (`db-schema`) e se a API funciona com o banco local (`smoke-local` e `ambiente-local`). Ele **não** confere o banco de produção.
+O CI confere se o `01-schema.sql` está em dia (`db-schema`) e se a API funciona com o banco local (`smoke-local` e `ambiente-local`). Ele **não** confere o `eventos-dev` nem a produção. Para isso, abra o preview do PR e teste as rotas que usam a mudança.
 
 ## 4. Antes do merge na `develop`
 
-- [ ] A migração já foi aplicada em produção, por quem tem acesso ao Supabase.
-- [ ] As rotas que já estão no ar continuam funcionando.
+- [ ] A migração já foi aplicada no `eventos-dev`, por quem tem acesso ao Supabase.
+- [ ] As rotas funcionam no preview do PR.
 - [ ] Se a tabela é nova, o resultado desta consulta, no SQL Editor, mostra os dados esperados:
 
   ```sql
@@ -142,12 +144,15 @@ O CI confere se o `01-schema.sql` está em dia (`db-schema`) e se a API funciona
   ROLLBACK;
   ```
 
-Se o código entrar antes da migração, a `develop` responde 500 nas rotas que usam a mudança.
+  Se aparecer `permission denied to set role`, rode antes `GRANT public_api_readonly TO CURRENT_USER WITH SET TRUE, INHERIT FALSE;`.
+
+Se o código entrar antes da migração, a `develop` e os previews respondem 500 nas rotas que usam a mudança.
 
 ## 5. Publicar
 
 1. Faça o merge na `develop` e teste as rotas no [ambiente de desenvolvimento](https://backendeventos-public-api-git-develop-cafe-bugados-projects.vercel.app/docs). O `/health` não basta: ele só confere se o banco responde.
-2. Publique na `main` e teste as mesmas rotas em [produção](https://v3.api.eventoscafebugado.cafebugado.com.br/docs).
+2. Confira se a migração já está **em produção** e repita lá os itens da etapa 4. As rotas que já estão no ar precisam continuar funcionando.
+3. Publique na `main` e teste as mesmas rotas em [produção](https://v3.api.eventoscafebugado.cafebugado.com.br/docs).
 
 Se der errado, use o **Instant Rollback** na Vercel. Ele volta o código, mas não o banco.
 
@@ -161,6 +166,37 @@ Aqui a ordem se inverte, porque a API no ar ainda usa o nome antigo:
 | Renomear uma coluna | O `eventosBackend` cria a nova, mantendo a antiga, e esta API passa a usar a nova | O `eventosBackend` apaga a antiga |
 
 Tirar a coluna só das respostas não basta: enquanto ela estiver no `schema.prisma`, o Prisma ainda pode pedi-la ao banco.
+
+## Ligar a API ao `eventos-dev`
+
+Feito uma vez, por quem tem acesso ao Supabase e à Vercel. Só precisa ser refeito se o projeto `eventos-dev` for recriado.
+
+**No Supabase, no projeto `eventos-dev`:**
+
+1. No **SQL Editor**, rode o [usuario-somente-leitura.sql](sql/usuario-somente-leitura.sql) inteiro. Se algo estiver errado, ele para sem alterar nada.
+2. Crie uma senha só com letras e números, diferente da de produção, e rode:
+
+   ```sql
+   ALTER ROLE public_api_readonly WITH LOGIN PASSWORD 'COLE-A-SENHA-AQUI';
+   ```
+
+   Não salve essa consulta no editor.
+3. Em **Connect**, copie os endereços **Transaction pooler** (porta 6543) e **Direct connection** (porta 5432).
+
+**Na Vercel, em Settings > Environment Variables:**
+
+4. Crie as três variáveis só para **Preview**, em todas as branches:
+
+   | Variável | Valor |
+   |---|---|
+   | `DATABASE_URL` | O do pooler, com o usuário `public_api_readonly.ID-DO-PROJETO`, a senha nova e `?pgbouncer=true&connection_limit=1` no fim |
+   | `DIRECT_URL` | O da conexão direta, com o usuário `public_api_readonly` e a senha nova |
+   | `CORS_ORIGINS` | O mesmo valor usado na `develop` |
+
+5. Apague as três que valem só para a branch `develop`. Elas têm prioridade sobre as novas.
+6. Faça o **Redeploy** da `develop` e abra o `/events/stats/public` dela. O total precisa ser pequeno, e não o mesmo da produção.
+
+**Nunca use o endereço de produção em Preview.** Os previews rodam código ainda não revisado. Crie variáveis novas em vez de ampliar as antigas, e não mexa nas de **Production**.
 
 ## Receber a mudança de outra pessoa
 
