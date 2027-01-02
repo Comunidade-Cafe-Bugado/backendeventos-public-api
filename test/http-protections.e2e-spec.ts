@@ -106,4 +106,13 @@ describe('Limite de requisições por cliente (e2e)', () => {
     expect((await hit('198.51.100.1')).status).toBe(429);
     expect((await hit('198.51.100.2')).status).toBe(200);
   });
+
+  it('não limita o /health, usado pelos monitores', async () => {
+    for (let i = 1; i <= LIMIT + 1; i++) {
+      const res = await request(server)
+        .get('/health')
+        .set('X-Forwarded-For', '198.51.100.3');
+      expect(res.status).toBe(200);
+    }
+  });
 });

@@ -5,7 +5,10 @@ import compression from 'compression';
 import type { Application } from 'express';
 import helmet from 'helmet';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
-import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
+import {
+  REQUEST_ID_HEADER,
+  requestIdMiddleware,
+} from './common/middleware/request-id.middleware';
 import { createSwaggerBasicAuthMiddleware } from './common/middleware/swagger-basic-auth.middleware';
 import type { RootConfig } from './config/configuration';
 
@@ -37,6 +40,8 @@ export function configureApp(app: INestApplication): void {
   // por um cliente mal-intencionado mais além na cadeia.
   (app.getHttpAdapter().getInstance() as Application).set('trust proxy', 1);
 
+  // Antes de tudo, para toda resposta sair com o código, inclusive as de erro.
+  app.use(requestIdMiddleware);
   app.use(
     helmet({
       contentSecurityPolicy: {
@@ -54,6 +59,8 @@ export function configureApp(app: INestApplication): void {
   app.use(compression());
   app.enableCors({
     origin: configService.get('app.corsOrigins', { infer: true }),
+    // Sem isso, o navegador não deixa o site ler o cabeçalho.
+    exposedHeaders: [REQUEST_ID_HEADER],
   });
 
   app.useGlobalPipes(
@@ -65,7 +72,6 @@ export function configureApp(app: INestApplication): void {
   );
 
   app.useGlobalFilters(new HttpExceptionFilter());
-  app.useGlobalInterceptors(new LoggingInterceptor());
 
   // Swagger fica disponível em qualquer ambiente (incluindo produção) — o
   // time precisa acessar /docs em produção pra conferir a API real. Se
@@ -92,6 +98,7 @@ export function configureApp(app: INestApplication): void {
         'Fornece os dados do [site de eventos](https://eventos.cafebugado.com.br) da Comunidade Café Bugado. É somente leitura e não exige autenticação.',
         '**Limite:** 60 requisições por minuto por IP. Acima disso, a resposta é 429.',
         '**Datas:** `data_evento` é um texto no formato DD/MM/YYYY. Os campos terminados em `_at` são datas ISO, em UTC.',
+        '**Suporte:** toda resposta traz o cabeçalho `X-Request-ID`. Informe esse código ao relatar um erro.',
         'As regras de cada rota estão na [wiki](https://github.com/Comunidade-Cafe-Bugado/backendeventos-public-api/wiki).',
       ].join('\n\n'),
     )
