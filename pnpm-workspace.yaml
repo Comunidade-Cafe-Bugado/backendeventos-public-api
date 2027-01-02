@@ -10,6 +10,9 @@ overrides:
   # O semantic-release traz este plugin, que embute o npm inteiro. O projeto não
   # publica pacote no npm (ver .releaserc.json), então ele fica de fora.
   '@semantic-release/npm': '-'
+  # Plugins de build (Vite, Webpack etc.) que o Sentry traz junto. A API não usa
+  # nenhum, e eles trazem um glob com falhas conhecidas.
+  '@sentry/node>@sentry/bundler-plugins': '-'
   # Correções de segurança que o Prisma 6.19.3 ainda não traz.
   # Remover quando o projeto migrar para uma versão que já as inclua.
   '@prisma/config>deepmerge-ts': ^8.0.0
@@ -18,3 +21,8 @@ overrides:
   '@nestjs/cli>minimatch': ^11.0.10
   # Mantém a versão já usada pelo projeto, em vez de uma publicada há um dia.
   '@isaacs/nonrecursive-glob-match': 1.1.0
+  # Uma cópia só, na versão que o SDK do OpenTelemetry 2.12 aceita. O Sentry traria a 1.10.
+  # Remover quando o SDK aceitar a 1.10.
+  '@opentelemetry/api': 1.9.1
+  # O Prisma aceita qualquer versão, e as 0.30x exigem outra versão da API acima.
+  '@prisma/instrumentation>@opentelemetry/instrumentation': 0.223.3
