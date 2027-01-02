@@ -1,5 +1,6 @@
 import { Controller, Get, Param, Query, UseInterceptors } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiParam,
@@ -37,7 +38,12 @@ export class EventsController {
   @ApiSummary('Lista os eventos publicados')
   @ApiInvalidQuery()
   @Get('published')
-  @ApiOkResponse({ type: EventPublicResponseDto, isArray: true })
+  @ApiOkResponse({
+    type: EventPublicResponseDto,
+    isArray: true,
+    description:
+      'Eventos publicados, dos cadastrados mais recentemente para os mais antigos. Inclui os que já aconteceram.',
+  })
   @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiQuery({ name: 'offset', required: false, type: Number })
   findPublished(
@@ -64,7 +70,12 @@ export class EventsController {
   @ApiSummary('Lista os eventos em destaque')
   @ApiInvalidQuery()
   @Get('featured')
-  @ApiOkResponse({ type: EventFeaturedResponseDto, isArray: true })
+  @ApiOkResponse({
+    type: EventFeaturedResponseDto,
+    isArray: true,
+    description:
+      'Últimos eventos publicados que foram cadastrados, com menos campos que as outras listas.',
+  })
   @ApiQuery({ name: 'limit', required: false, type: Number })
   findFeatured(
     @Query() query: ListFeaturedQueryDto,
@@ -78,7 +89,10 @@ export class EventsController {
     description: 'Slug ou UUID de um evento publicado',
   })
   @Get('slug/:slugOrId')
-  @ApiOkResponse({ type: EventPublicResponseDto })
+  @ApiOkResponse({
+    type: EventPublicResponseDto,
+    description: 'Evento encontrado.',
+  })
   @ApiNotFoundResponse({
     type: ErrorResponseDto,
     description: 'Evento não encontrado ou não publicado',
@@ -95,7 +109,10 @@ export class EventsController {
     description: 'Slug ou UUID de um evento publicado',
   })
   @Get('slug/:slugOrId/detail')
-  @ApiOkResponse({ type: EventDetailResponseDto })
+  @ApiOkResponse({
+    type: EventDetailResponseDto,
+    description: 'Evento encontrado, com as tags.',
+  })
   @ApiNotFoundResponse({
     type: ErrorResponseDto,
     description: 'Evento não encontrado ou não publicado',
@@ -109,14 +126,22 @@ export class EventsController {
   @ApiSummary('Mostra o total de eventos publicados')
   @Get('stats/public')
   @CacheTtl(CACHE_TTL.reference)
-  @ApiOkResponse({ type: EventStatsResponseDto })
+  @ApiOkResponse({
+    type: EventStatsResponseDto,
+    description: 'Total de eventos publicados.',
+  })
   findStats(): Promise<EventStatsResponseDto> {
     return this.eventsService.getStats();
   }
 
   @ApiSummary('Lista as tags de um evento')
   @Get(':slugOrId/tags')
-  @ApiOkResponse({ type: TagResponseDto, isArray: true })
+  @ApiOkResponse({
+    type: TagResponseDto,
+    isArray: true,
+    description:
+      'Tags do evento, em ordem alfabética. Lista vazia se não houver nenhuma.',
+  })
   @ApiParam({
     name: 'slugOrId',
     description: 'Slug ou UUID de um evento publicado',
@@ -131,12 +156,33 @@ export class EventsController {
     return this.eventsService.getEventTags(slugOrId);
   }
 
+  @ApiSummary('Lista eventos recomendados a partir de um evento')
   @Get(':id/recommended')
-  @ApiOkResponse({ type: EventFeaturedResponseDto, isArray: true })
+  @ApiOkResponse({
+    type: EventFeaturedResponseDto,
+    isArray: true,
+    description:
+      'Próximos eventos publicados, sem o próprio evento. Primeiro os que têm tag em comum, depois os da mesma semana e, por fim, os mais próximos de hoje.',
+  })
+  @ApiBadRequestResponse({
+    type: ErrorResponseDto,
+    description: 'O `limit` não é um número inteiro.',
+  })
   @ApiNotFoundResponse({
+    type: ErrorResponseDto,
     description: 'Evento não encontrado ou não publicado',
   })
-  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiParam({
+    name: 'id',
+    description: 'Slug ou UUID de um evento publicado',
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    schema: { type: 'integer', minimum: 1, maximum: 10, default: 3 },
+    description:
+      'Quantidade de eventos. Valores fora do intervalo são ajustados para 1 ou 10.',
+  })
   findRecommended(
     @Param('id') id: string,
     @Query('limit', ParseOptionalIntPipe) limit?: number,

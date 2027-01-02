@@ -86,12 +86,24 @@ export function configureApp(app: INestApplication): void {
   }
 
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('Eventos Café Bugado — Public API')
+    .setTitle('API Pública de Eventos — Café Bugado')
     .setDescription(
-      'API pública read-only de eventos, consumida pelo site de eventos (repositório eventos). ' +
-        'Independente da eventosBackend (FastAPI); lê do mesmo Postgres com uma role somente-leitura.',
+      [
+        'Fornece os dados do [site de eventos](https://eventos.cafebugado.com.br) da Comunidade Café Bugado. É somente leitura e não exige autenticação.',
+        '**Limite:** 60 requisições por minuto por IP. Acima disso, a resposta é 429.',
+        '**Datas:** `data_evento` é um texto no formato DD/MM/YYYY. Os campos terminados em `_at` são datas ISO, em UTC.',
+        'As regras de cada rota estão na [wiki](https://github.com/Comunidade-Cafe-Bugado/backendeventos-public-api/wiki).',
+      ].join('\n\n'),
     )
     .setVersion('1.0')
+    .addTag(
+      'events',
+      'Eventos publicados, próximos, em destaque e recomendados',
+    )
+    .addTag('tags', 'Tags usadas para classificar os eventos')
+    .addTag('contributors', 'Pessoas que contribuíram com a comunidade')
+    .addTag('gallery', 'Álbuns de fotos dos eventos e das comunidades')
+    .addTag('health', 'Situação da API e do banco')
     // O endereço relativo vem primeiro: assim o "Try it out" chama o próprio
     // ambiente aberto, e não a produção. O segundo serve para Postman e afins.
     .addServer('/', 'Ambiente atual')

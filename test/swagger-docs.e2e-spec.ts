@@ -4,11 +4,13 @@ import request from 'supertest';
 import { createTestApp } from './test-app.helper';
 
 interface ApiResponse {
+  description?: string;
   content?: Record<string, { schema?: unknown }>;
 }
 
 interface Operation {
   summary?: string;
+  tags?: string[];
   parameters?: Array<{ name: string; in: string; description?: string }>;
   responses: Record<string, ApiResponse>;
 }
@@ -16,14 +18,14 @@ interface Operation {
 interface OpenApiDocument {
   paths: Record<string, Record<string, Operation>>;
   servers: Array<{ url: string }>;
+  tags: Array<{ name: string; description?: string }>;
   components: {
-    schemas: Record<string, { properties: Record<string, unknown> }>;
+    schemas: Record<
+      string,
+      { properties: Record<string, { description?: string }> }
+    >;
   };
 }
-
-// O #153 altera esta rota. Quando ele entrar, complete a documentação dela e
-// tire-a daqui.
-const PENDING = ['GET /events/{id}/recommended'];
 
 const schemaOf = (response?: ApiResponse) =>
   response?.content?.['application/json']?.schema;
@@ -52,12 +54,11 @@ describe('Documentação do Swagger (/docs-json)', () => {
 
   const incomplete = (isComplete: (operation: Operation) => boolean) =>
     operations
-      .filter(({ route }) => !PENDING.includes(route))
       .filter(({ operation }) => !isComplete(operation))
       .map(({ route }) => route);
 
   it('encontra as rotas da API', () => {
-    expect(operations.length).toBeGreaterThan(PENDING.length);
+    expect(operations.length).toBeGreaterThan(0);
   });
 
   it('toda rota tem título', () => {
@@ -92,6 +93,39 @@ describe('Documentação do Swagger (/docs-json)', () => {
     expect(
       incomplete((operation) =>
         (operation.parameters ?? []).every(({ description }) => !!description),
+      ),
+    ).toEqual([]);
+  });
+
+  it('toda resposta tem descrição', () => {
+    expect(
+      incomplete((operation) =>
+        Object.values(operation.responses).every(
+          ({ description }) => !!description,
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it('todo campo de resposta tem descrição', () => {
+    const undocumented = Object.entries(document.components.schemas).flatMap(
+      ([schema, { properties }]) =>
+        Object.entries(properties)
+          .filter(([, { description }]) => !description)
+          .map(([field]) => `${schema}.${field}`),
+    );
+
+    expect(undocumented).toEqual([]);
+  });
+
+  it('todo grupo de rotas tem descrição', () => {
+    const described = document.tags
+      .filter(({ description }) => !!description)
+      .map(({ name }) => name);
+
+    expect(
+      incomplete(({ tags = [] }) =>
+        tags.every((tag) => described.includes(tag)),
       ),
     ).toEqual([]);
   });

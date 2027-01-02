@@ -20,7 +20,11 @@ export class TagsController {
 
   @ApiSummary('Lista as tags')
   @Get('tags')
-  @ApiOkResponse({ type: TagResponseDto, isArray: true })
+  @ApiOkResponse({
+    type: TagResponseDto,
+    isArray: true,
+    description: 'Tags em ordem alfabética, até 100.',
+  })
   findAll(): Promise<TagResponseDto[]> {
     return this.tagsService.findAll();
   }
