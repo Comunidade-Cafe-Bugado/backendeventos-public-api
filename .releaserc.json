@@ -8,6 +8,7 @@
         "preset": "conventionalcommits",
         "releaseRules": [
           { "breaking": true, "release": "minor" },
+          { "type": "revert", "release": "patch" },
           { "type": "refactor", "release": false },
           { "type": "docs", "release": false }
         ]

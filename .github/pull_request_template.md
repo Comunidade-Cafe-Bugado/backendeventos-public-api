@@ -27,7 +27,8 @@
 - [ ] `pnpm build` passa sem erros
 - [ ] `pnpm test:cov` passa e mantém a cobertura mínima dos módulos exigidos (events/tags/contributors/gallery)
 - [ ] `pnpm test:e2e` passa
+- [ ] Se mexeu no banco, segui o [guia de banco de dados](https://github.com/Comunidade-Cafe-Bugado/backendeventos-public-api/blob/develop/docs/BANCO_DE_DADOS.md) e a migração já está em produção
 - [ ] Nenhum segredo, credencial ou `.env` real foi commitado
-- [ ] Mensagens de commit seguem Conventional Commits
+- [ ] Título e commits seguem Conventional Commits, em português e sem `Co-Authored-By`
 - [ ] Esta PR tem como base a branch `develop` (ou é um `hotfix/*` indo direto para `main`)
 - [ ] Documentação/comentários relevantes foram atualizados, se necessário
