@@ -185,15 +185,16 @@ Feito uma vez, por quem tem acesso ao Supabase e à Vercel. Só precisa ser refe
 
 **Na Vercel, em Settings > Environment Variables:**
 
-4. Crie as três variáveis só para **Preview**, em todas as branches:
+4. Crie as quatro variáveis só para **Preview**, em todas as branches:
 
    | Variável | Valor |
    |---|---|
    | `DATABASE_URL` | O do pooler, com o usuário `public_api_readonly.ID-DO-PROJETO`, a senha nova e `?pgbouncer=true&connection_limit=1` no fim |
    | `DIRECT_URL` | O da conexão direta, com o usuário `public_api_readonly` e a senha nova |
    | `CORS_ORIGINS` | O mesmo valor usado na `develop` |
+   | `NODE_OPTIONS` | `--experimental-require-module`. Sem ela, a API não inicia na Vercel |
 
-5. Apague as três que valem só para a branch `develop`. Elas têm prioridade sobre as novas.
+5. Apague as quatro que valem só para a branch `develop`. Elas têm prioridade sobre as novas.
 6. Faça o **Redeploy** da `develop` e abra o `/events/stats/public` dela. O total precisa ser pequeno, e não o mesmo da produção.
 
 **Nunca use o endereço de produção em Preview.** Os previews rodam código ainda não revisado. Crie variáveis novas em vez de ampliar as antigas, e não mexa nas de **Production**.
