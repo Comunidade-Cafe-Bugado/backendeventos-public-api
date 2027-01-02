@@ -15,7 +15,7 @@ import type { RootConfig } from './config/configuration';
 // estáticos do Swagger UI corretamente — /docs carregava, mas
 // swagger-ui-bundle.js/swagger-ui.css davam 404 e a página ficava em branco.
 // O teste e2e de /docs falha se esta versão divergir da instalada.
-export const SWAGGER_UI_VERSION = '5.35.0';
+export const SWAGGER_UI_VERSION = '5.36.0';
 const SWAGGER_UI_CDN_BASE = `https://cdn.jsdelivr.net/npm/swagger-ui-dist@${SWAGGER_UI_VERSION}`;
 // No CSP, uma fonte com caminho SEM barra final só libera aquele caminho
 // exato. Com a barra, libera todos os arquivos da pasta. Sem ela, o navegador
