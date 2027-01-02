@@ -1,5 +1,11 @@
-# Postgres local para desenvolvimento — dados fictícios, sem acesso à produção.
-# Uso: pnpm db:up  |  pnpm db:reset  |  pnpm db:down
+# Ambiente local completo: banco e API, com dados fictícios. Não usa nenhuma
+# credencial, não precisa de .env e não fala com a produção.
+#
+#   docker compose up --build    liga tudo (API em http://localhost:3000/docs)
+#   docker compose down          desliga e guarda os dados
+#   docker compose down -v       desliga e apaga os dados; o próximo up recria
+#
+# Só o banco, com a API rodando fora do Docker: pnpm db:up
 # Detalhes em CONTRIBUTING.md ("Ambiente local com Docker").
 services:
   db:
@@ -13,8 +19,8 @@ services:
       PGTZ: America/Sao_Paulo
     ports:
       # 5433 no host para não brigar com um Postgres já instalado na máquina.
-      # Para trocar: DB_PORT=5440 pnpm db:up (e ajuste o .env).
-      - '${DB_PORT:-5433}:5432'
+      # Para trocar: crie um .env com DB_PORT=5440 (a API usa a mesma variável).
+      - '127.0.0.1:${DB_PORT:-5433}:5432'
     volumes:
       # Scripts rodam em ordem alfabética, SÓ quando o volume está vazio.
       - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
@@ -29,6 +35,37 @@ services:
           "psql -h 127.0.0.1 -U postgres -tAc 'SELECT 1 FROM galeria_fotos LIMIT 1' | grep -q 1",
         ]
       interval: 2s
+      timeout: 5s
+      retries: 30
+
+  api:
+    build: .
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Fixos de propósito: um .env com outro banco não muda esta API.
+      PORT: 3000
+      CORS_ORIGINS: http://localhost:3000,http://localhost:4200,http://localhost:5173
+      DATABASE_URL: &banco postgresql://public_api_readonly:readonly_local@db:5432/postgres
+      DIRECT_URL: *banco
+      # Sem isto, o recarregamento não percebe mudanças feitas no Windows e no macOS.
+      TSC_WATCHFILE: DynamicPriorityPolling
+      TSC_WATCHDIRECTORY: RecursiveDirectoryUsingDynamicPriorityPolling
+    ports:
+      - '127.0.0.1:${PORT:-3000}:3000'
+    volumes:
+      - ./src:/app/src:ro
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 5s
       timeout: 5s
       retries: 30
 

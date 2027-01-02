@@ -48,7 +48,10 @@ mesmo do push. Formato:
 <tipo>(<escopo opcional>): <descrição no imperativo>
 ```
 
-Exemplos em português:
+Escreva a descrição em **português**, com até 72 caracteres e sem começar com
+maiúscula. Não use `Co-Authored-By`.
+
+Exemplos:
 
 ```
 feat: adiciona endpoint de listagem de eventos por tag
@@ -64,15 +67,15 @@ Tipos aceitos: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`,
 
 **O título do PR importa:** PRs entram em `develop` por squash, então o
 título do PR vira a mensagem do commit (e define a próxima versão, veja
-abaixo). O check `pr-title` (`.github/workflows/pr-title.yml`) bloqueia títulos
-fora do padrão, como `atualiza coisas` ou `fix: Corrige algo` (a descrição não
-pode começar com maiúscula).
+abaixo). O check `pr-title` (`.github/workflows/pr-title.yml`) confere o título e
+os commits do PR com as mesmas regras do hook (`commitlint.config.js`). Para
+corrigir o título, basta editá-lo. Os PRs do Dependabot são a exceção.
 
 ## Versionamento e releases
 
 As releases são geradas automaticamente pelo [semantic-release](https://semantic-release.gitbook.io/)
 (job `release` do CI, configuração em `.releaserc.json`), sempre **depois**
-que `lint`, `build`, `unit-tests` e `e2e-tests` passam num push:
+que todos os outros jobs do CI passam num push:
 
 A versão é publicada só na `main`, como release estável (ex.: `v0.2.0`). A `develop` não gera versão.
 
@@ -107,16 +110,36 @@ Para rodar a API com dados, **ninguém precisa de credencial do Supabase**. O
 produção, dados fictícios e a mesma role somente leitura
 (`public_api_readonly`). O banco de produção nunca é tocado.
 
-Pré-requisitos: Node 22 (`.nvmrc`) e Docker Desktop (ou Docker Engine) rodando.
+Também **não é preciso criar um `.env`**: sem ele, a API usa o banco local.
+
+### Tudo no Docker
+
+Só precisa do Docker Desktop (ou Docker Engine) rodando:
 
 ```bash
 git clone https://github.com/Comunidade-Cafe-Bugado/backendeventos-public-api.git
 cd backendeventos-public-api
-cp .env.example .env     # já vem apontando para o banco local, não precisa editar
+docker compose up --build   # API em http://localhost:3000, Swagger em /docs
+```
+
+Mudanças em `src/` recarregam sozinhas. Mudou o `schema.prisma` ou as
+dependências? Rode o mesmo comando de novo: o `--build` atualiza a imagem.
+
+### Só o banco no Docker
+
+Com Node 22 (`.nvmrc`) e pnpm. Desligue antes a API do Docker
+(`docker compose down`), porque as duas usam a porta 3000:
+
+```bash
 pnpm install
-pnpm db:up            # sobe o Postgres em localhost:5433 com schema + seed
+pnpm db:up            # sobe o Postgres em 127.0.0.1:5433 com schema + seed
 pnpm start:dev        # API em http://localhost:3000, Swagger em /docs
 ```
+
+Mesmo usando tudo no Docker, rode `pnpm install` antes do primeiro commit: é
+ele que ativa os hooks.
+
+### Conferir o ambiente
 
 Para conferir se está tudo certo, com a API rodando, em outro terminal:
 
@@ -129,7 +152,7 @@ pnpm test:smoke       # ~22 verificações contra a API + banco local
 | Comando | O que faz |
 |---|---|
 | `pnpm db:up` | Sobe o banco (cria e popula na primeira vez). |
-| `pnpm db:down` | Para o banco, mantendo os dados. |
+| `pnpm db:down` | Para o banco (e a API, se estiver no Docker), mantendo os dados. |
 | `pnpm db:reset` | Apaga tudo e recria do zero (schema + seed). |
 | `pnpm db:logs` | Mostra os logs do Postgres (erros de init aparecem aqui). |
 | `pnpm db:psql` | Abre um `psql` como superusuário dentro do container. |
@@ -175,9 +198,11 @@ Depois de um `git pull` que mexeu em `docker/postgres/init/`, rode
 | `db:up` termina com "O banco local não ficou pronto" | Um `.sql` do init falhou | `pnpm db:logs`, procure `ERROR` (mostra arquivo e linha), corrija e rode `pnpm db:reset` |
 | `db:up` falha logo depois de um init que deu erro | Volume ficou pela metade e o init não roda de novo | `pnpm db:reset` |
 | `error during connect` / `dockerDesktopLinuxEngine` | Docker Desktop fechado | Abra o Docker Desktop e espere ficar "running" |
-| `port is already allocated` na 5433 | Outra coisa usando a porta | `DB_PORT=5440 pnpm db:up` e troque a porta no `.env` |
+| `port is already allocated` na 5433 | Outra coisa usando a porta | Crie um `.env` com `DB_PORT=5440` e rode `pnpm db:up`. A API usa a mesma variável |
+| `port is already allocated` na 3000 | Outra coisa usando a porta, como a API fora do Docker | Feche o outro programa, ou crie um `.env` com `PORT=3001` |
+| API usa outro banco ou porta sem você pedir | Um `.env` antigo na pasta do projeto | Apague o `.env`: ele não é mais necessário |
 | `db:up` sobe sem erro, mas a API cai com `P1000` / `Authentication failed ... public_api_readonly` (mesmo depois de `db:reset`) | Um PostgreSQL instalado na máquina já escuta na 5433, e a API conecta nele em vez do container. No Windows é comum: o instalador usa a 5433 quando a 5432 já está ocupada | Veja o item [Porta 5433 ocupada por outro Postgres](#porta-5433-ocupada-por-outro-postgres) |
-| API cai com `P1001: Can't reach database server at localhost:...`, com o container saudável | Em algumas máquinas Windows, o Prisma não alcança o container pelo nome `localhost`, só pelo IP | Use `127.0.0.1` no lugar de `localhost` no `DATABASE_URL` e no `DIRECT_URL`, como no `.env.example` |
+| API cai com `P1001: Can't reach database server at localhost:...`, com o container saudável | Em algumas máquinas Windows, o Prisma não alcança o container pelo nome `localhost`, só pelo IP | Apague do `.env` o `DATABASE_URL` e o `DIRECT_URL`: o padrão já usa `127.0.0.1` |
 | `column "x" does not exist` na API | Banco criado antes de uma mudança de schema | `pnpm db:reset` |
 | `/events/upcoming` vazio | Banco criado há muito tempo e as datas do seed já passaram | `pnpm db:reset` |
 | `permission denied for table ...` | Algo tentou escrever no banco: a role é somente leitura **de propósito** | Esta API não escreve. Reveja o código |
@@ -205,10 +230,9 @@ Se aparecer `postgres`, a porta não é do container: no Windows, o processo do
 Docker aparece como `com.docker.backend` ou `wslrelay`. Para resolver, suba o
 container em outra porta:
 
-1. Acrescente `DB_PORT=5440` ao `.env`. O `docker compose` lê esse arquivo
-   sozinho, então a porta vale para todo `db:up` e `db:reset`.
-2. No mesmo `.env`, troque `5433` por `5440` no `DATABASE_URL` e no `DIRECT_URL`.
-3. `pnpm db:down && pnpm db:up`.
+1. Crie um `.env` com `DB_PORT=5440`. O `docker compose` e a API leem esse
+   arquivo sozinhos. Se ele já tiver `DATABASE_URL` e `DIRECT_URL`, apague os dois.
+2. `pnpm db:down && pnpm db:up`.
 
 Se você não usa o Postgres instalado, outra saída é parar o serviço dele
 (`services.msc` → `postgresql-x64-…`) e manter a 5433.
@@ -219,7 +243,19 @@ O repositório é **público**. Credenciais de produção existem só nas variá
 de ambiente da Vercel e não são necessárias para desenvolver: o banco local do
 Docker cobre isso.
 
-Há duas proteções automáticas:
+### Trava de configuração
+
+Em preview e produção, a API não usa os valores locais: ela não sobe se
+`CORS_ORIGINS`, `DATABASE_URL` ou `DIRECT_URL` faltar, nem se o endereço do banco
+for local. O log da Vercel mostra quais variáveis corrigir, sem mostrar os
+valores. A regra fica em `src/config/env.validation.ts` e `src/config/ambiente.ts`.
+
+Criou uma variável obrigatória? Cadastre na Vercel **antes** do merge e dê a ela
+um valor local em `ambiente.ts`, para ninguém precisar de `.env`.
+
+### Proteções contra vazamento
+
+Há três proteções automáticas:
 
 - **`.gitignore`:** qualquer `.env*` é ignorado, exceto o `.env.example`.
 - **Hook `pre-commit` + CI:** `scripts/check-secrets.mjs` recusa o commit (e
@@ -229,7 +265,11 @@ Há duas proteções automáticas:
     Em documentação e exemplos, use um placeholder no lugar da senha (`senha`,
     `SENHA`, `password`, `[YOUR-PASSWORD]` ou `DEFINA-UMA-SENHA-FORTE`).
 
-Para rodar a checagem no repositório inteiro: `pnpm check:secrets`.
+- **Job `gitleaks` do CI:** procura tokens, chaves de API e endereços de Postgres
+  com senha em todo o histórico. Se for um valor de exemplo, inclua-o na lista de
+  permitidos do `.gitleaks.toml`, no próprio PR.
+
+Para rodar o `check-secrets` no repositório inteiro: `pnpm check:secrets`.
 
 Se uma credencial chegou a ser commitada, **tirá-la do arquivo não basta**: ela
 continua no histórico do Git. Avise quem administra o banco para **trocar a
@@ -256,6 +296,8 @@ roda contra um Postgres de verdade.
 Em todo PR e push para `develop`/`main`, o workflow `CI`
 (`.github/workflows/ci.yml`) roda em paralelo:
 
+- **`same-repo`** — recusa PR vindo de fork
+- **`gitleaks`** — procura credenciais em todo o histórico
 - **`lint`** — ESLint sem `--fix` (falha se houver algo para corrigir) e
   busca de credenciais versionadas (`pnpm check:secrets`) e geração das
   notas de release (`pnpm check:release-notes`). O job `release` só roda
@@ -269,9 +311,11 @@ Em todo PR e push para `develop`/`main`, o workflow `CI`
 - **`db-schema`** — confere se `docker/postgres/init/01-schema.sql` está em
   dia com o `prisma/schema.prisma`
 - **`smoke-local`** — sobe o Postgres local (schema + seed), inicia a API e
-  roda `pnpm test:smoke` contra ela
+  roda `pnpm test:smoke` contra ela, sem nenhuma variável de ambiente
+- **`ambiente-local`** — liga tudo com `docker compose up --build` e roda o mesmo
+  smoke test
 - **`release`** — só em push para a `main`, depois dos
-  sete acima: gera a release (veja "Versionamento e releases")
+  jobs acima: gera a release (veja "Versionamento e releases")
 
 Em PRs com destino `main`, o workflow `Origem do PR`
 (`.github/workflows/origem-pr.yml`) também roda e bloqueia o merge
@@ -290,5 +334,5 @@ mas gera alertas na aba **Security** do repositório.
 
 As conversas do review precisam estar resolvidas.
 
-PRs de quem não é colaborador só rodam os workflows depois que um
-colaborador aprovar a execução.
+PRs de fork não são aceitos: crie a branch neste repositório. Todo o time tem
+acesso de escrita, e a Vercel não gera o preview de um fork sozinha.

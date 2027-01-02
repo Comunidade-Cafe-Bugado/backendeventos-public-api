@@ -7,6 +7,7 @@ import {
   Min,
   validateSync,
 } from 'class-validator';
+import { isHosted, isLocalUrl, localDefaults } from './ambiente';
 
 class EnvironmentVariables {
   @IsOptional()
@@ -40,18 +41,39 @@ class EnvironmentVariables {
   SWAGGER_PASSWORD?: string;
 }
 
+/**
+ * No computador, o que faltar recebe o valor do ambiente local. Em preview e
+ * produção nada é preenchido: a API não sobe com variável ausente, vazia ou
+ * apontando para um banco local.
+ */
 export function validate(
   config: Record<string, unknown>,
 ): EnvironmentVariables {
-  const validatedConfig = plainToInstance(EnvironmentVariables, config, {
-    enableImplicitConversion: true,
-  });
+  const hosted = isHosted(config);
+  const validatedConfig = plainToInstance(
+    EnvironmentVariables,
+    hosted ? config : { ...localDefaults(config), ...config },
+    { enableImplicitConversion: true },
+  );
   const errors = validateSync(validatedConfig, {
     skipMissingProperties: false,
   });
 
   if (errors.length > 0) {
     throw new Error(`Variáveis de ambiente inválidas: ${errors.toString()}`);
+  }
+
+  if (hosted) {
+    const local = (['DATABASE_URL', 'DIRECT_URL'] as const).filter((name) =>
+      isLocalUrl(validatedConfig[name]),
+    );
+    // Só os nomes: os valores podem conter senha.
+    if (local.length > 0) {
+      throw new Error(
+        `Variáveis de ambiente inválidas: ${local.join(', ')} com valor do ambiente local. ` +
+          'Corrija na Vercel, em Settings > Environment Variables, e faça o redeploy.',
+      );
+    }
   }
 
   return validatedConfig;
