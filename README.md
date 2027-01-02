@@ -61,6 +61,8 @@ Os testes e o commit também pedem o Node.js e o `pnpm install`.
 
 A [wiki](https://github.com/Comunidade-Cafe-Bugado/backendeventos-public-api/wiki) tem a arquitetura, a lista de rotas, o modelo de dados, a segurança, os testes e a publicação.
 
+Vai criar ou mudar algo no banco? Siga o guia de [banco de dados](docs/BANCO_DE_DADOS.md), do seu computador até a produção.
+
 ## Contribuição
 
 Para participar, chame um dos [líderes do projeto](https://github.com/Comunidade-Cafe-Bugado/.github/blob/main/CONTRIBUTING.md#líderes). Depois, crie sua branch a partir da `develop` e abra o pull request para ela. O passo a passo está no [guia deste projeto](CONTRIBUTING.md).
