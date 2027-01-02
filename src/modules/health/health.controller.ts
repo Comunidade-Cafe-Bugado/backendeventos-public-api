@@ -43,7 +43,9 @@ export class HealthController {
       return { status: 'ok' };
     } catch (error) {
       this.logger.error('Falha na checagem de saúde do banco de dados', error);
-      throw new ServiceUnavailableException('Banco de dados inacessível');
+      throw new ServiceUnavailableException('Banco de dados inacessível', {
+        cause: error,
+      });
     }
   }
 }

@@ -39,6 +39,11 @@ class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   SWAGGER_PASSWORD?: string;
+
+  // Opcional: vazia ou ausente, nenhum erro é enviado ao Sentry.
+  @IsOptional()
+  @IsString()
+  SENTRY_DSN?: string;
 }
 
 /**

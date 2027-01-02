@@ -10,6 +10,9 @@ overrides:
   # O semantic-release traz este plugin, que embute o npm inteiro. O projeto não
   # publica pacote no npm (ver .releaserc.json), então ele fica de fora.
   '@semantic-release/npm': '-'
+  # Plugins de build (Vite, Webpack etc.) que o Sentry traz junto. A API não usa
+  # nenhum, e eles trazem um glob com falhas conhecidas.
+  '@sentry/node>@sentry/bundler-plugins': '-'
   # Correções de segurança que o Prisma 6.19.3 ainda não traz.
   # Remover quando o projeto migrar para uma versão que já as inclua.
   '@prisma/config>deepmerge-ts': ^8.0.0
