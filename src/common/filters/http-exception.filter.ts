@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { captureServerError } from '../monitoring/sentry';
 
 const INTERNAL_SERVER_ERROR_STATUS: number = HttpStatus.INTERNAL_SERVER_ERROR;
 
@@ -42,5 +43,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
       path: request.url,
       message,
     });
+
+    if (status >= INTERNAL_SERVER_ERROR_STATUS) {
+      captureServerError(exception, status);
+    }
   }
 }
