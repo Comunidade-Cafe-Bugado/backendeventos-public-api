@@ -1,15 +1,9 @@
 import * as Sentry from '@sentry/node';
 import { maskCredentials } from '../logging/app-logger';
 import { requestContext } from '../logging/request-context';
+import { waitUntil } from './vercel';
 
 const FLUSH_TIMEOUT_MS = 2000;
-const VERCEL_CONTEXT = Symbol.for('@vercel/request-context');
-
-interface VercelGlobal {
-  [VERCEL_CONTEXT]?: {
-    get?: () => { waitUntil?: (task: Promise<unknown>) => void } | undefined;
-  };
-}
 
 /**
  * Liga o envio de erros ao Sentry. Sem SENTRY_DSN, nada é enviado.
@@ -64,10 +58,7 @@ export function captureServerError(exception: unknown, status: number): void {
     tags: { ...requestContext.getStore(), status_code: status },
   });
 
-  // A Vercel congela a função depois da resposta. Sem isso, o erro não chega.
-  (globalThis as VercelGlobal)[VERCEL_CONTEXT]?.get?.()?.waitUntil?.(
-    Sentry.flush(FLUSH_TIMEOUT_MS),
-  );
+  waitUntil(Sentry.flush(FLUSH_TIMEOUT_MS));
 }
 
 /** Envia a falha que impediu a API de iniciar, como o banco fora do ar. */

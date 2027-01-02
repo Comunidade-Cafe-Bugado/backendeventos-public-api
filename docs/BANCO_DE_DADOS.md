@@ -197,6 +197,8 @@ Feito uma vez, por quem tem acesso ao Supabase e à Vercel. Só precisa ser refe
 5. Apague as quatro que valem só para a branch `develop`. Elas têm prioridade sobre as novas.
 6. Faça o **Redeploy** da `develop` e abra o `/events/stats/public` dela. O total precisa ser pequeno, e não o mesmo da produção.
 
+**Se aparecer `prepared statement "s1" already exists`** nos logs ou no Sentry, falta o `?pgbouncer=true&connection_limit=1` no fim da `DATABASE_URL`. O sinal é um erro 500 em parte das rotas logo depois de um deploy, que some sozinho. Corrija a variável e faça o redeploy do ambiente certo.
+
 **Nunca use o endereço de produção em Preview.** Os previews rodam código ainda não revisado. Crie variáveis novas em vez de ampliar as antigas, e não mexa nas de **Production**.
 
 ## Receber a mudança de outra pessoa

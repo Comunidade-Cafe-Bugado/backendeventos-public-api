@@ -21,3 +21,8 @@ overrides:
   '@nestjs/cli>minimatch': ^11.0.10
   # Mantém a versão já usada pelo projeto, em vez de uma publicada há um dia.
   '@isaacs/nonrecursive-glob-match': 1.1.0
+  # Uma cópia só, na versão que o SDK do OpenTelemetry 2.12 aceita. O Sentry traria a 1.10.
+  # Remover quando o SDK aceitar a 1.10.
+  '@opentelemetry/api': 1.9.1
+  # O Prisma aceita qualquer versão, e as 0.30x exigem outra versão da API acima.
+  '@prisma/instrumentation>@opentelemetry/instrumentation': 0.223.3

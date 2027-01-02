@@ -10,6 +10,7 @@ import {
   requestIdMiddleware,
 } from './common/middleware/request-id.middleware';
 import { createSwaggerBasicAuthMiddleware } from './common/middleware/swagger-basic-auth.middleware';
+import { tracingMiddleware } from './common/monitoring/tracing';
 import type { RootConfig } from './config/configuration';
 
 // Precisa bater com a versão de swagger-ui-dist que o @nestjs/swagger instalado
@@ -42,6 +43,7 @@ export function configureApp(app: INestApplication): void {
 
   // Antes de tudo, para toda resposta sair com o código, inclusive as de erro.
   app.use(requestIdMiddleware);
+  app.use(tracingMiddleware);
   app.use(
     helmet({
       contentSecurityPolicy: {
