@@ -83,7 +83,7 @@ A versão é calculada pelos commits desde a última release:
 
 | Commits                                                   | Próxima versão                  |
 |-----------------------------------------------------------|---------------------------------|
-| só `fix:` / `perf:`                                       | patch: `0.2.0` → `0.2.1`        |
+| só `fix:` / `perf:` / `revert:`                           | patch: `0.2.0` → `0.2.1`        |
 | algum `feat:`                                             | minor: `0.2.1` → `0.3.0`        |
 | `feat!:` ou rodapé `BREAKING CHANGE:`                     | minor enquanto estivermos em `0.x`: `0.3.0` → `0.4.0` |
 | só `chore` / `docs` / `test` / `ci` / `style` / `refactor` / `build` | **nenhuma release**   |
