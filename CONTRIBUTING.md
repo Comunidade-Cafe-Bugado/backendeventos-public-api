@@ -83,10 +83,10 @@ A versão é calculada pelos commits desde a última release:
 
 | Commits                                                   | Próxima versão                  |
 |-----------------------------------------------------------|---------------------------------|
-| só `fix:` / `perf:` / `revert:`                           | patch: `0.2.0` → `0.2.1`        |
+| só `fix:` / `perf:` / `refactor:` / `revert:`             | patch: `0.2.0` → `0.2.1`        |
 | algum `feat:`                                             | minor: `0.2.1` → `0.3.0`        |
 | `feat!:` ou rodapé `BREAKING CHANGE:`                     | minor enquanto estivermos em `0.x`: `0.3.0` → `0.4.0` |
-| só `chore` / `docs` / `test` / `ci` / `style` / `refactor` / `build` | **nenhuma release**   |
+| só `chore` / `docs` / `test` / `ci` / `style` / `build` | **nenhuma release**                |
 
 > Enquanto a API não estabilizar, breaking change **não** leva a `1.0.0`. Ir
 > para `1.0.0` é uma decisão do time: remover a regra
