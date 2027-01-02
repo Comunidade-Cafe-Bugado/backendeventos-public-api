@@ -44,6 +44,16 @@ class EnvironmentVariables {
   @IsOptional()
   @IsString()
   SENTRY_DSN?: string;
+
+  // Opcionais: sem o endereço, nenhum tempo é enviado ao Grafana. Quem lê as
+  // duas é o próprio OpenTelemetry (src/common/monitoring/tracing.ts).
+  @IsOptional()
+  @IsString()
+  OTEL_EXPORTER_OTLP_ENDPOINT?: string;
+
+  @IsOptional()
+  @IsString()
+  OTEL_EXPORTER_OTLP_HEADERS?: string;
 }
 
 /**
