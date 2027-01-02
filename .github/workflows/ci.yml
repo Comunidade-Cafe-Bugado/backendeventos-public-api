@@ -21,9 +21,46 @@ concurrency:
 # O repositório só aceita actions do GitHub e as de uma lista. Por isso o pnpm é
 # instalado por comando; mantenha a versão igual à do packageManager.
 jobs:
+  # As contribuições vêm de branches deste repositório (ver CONTRIBUTING.md).
+  same-repo:
+    name: same-repo
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Bloquear PR de fork
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+        run: |
+          echo "::error::PRs de fork não são aceitos. Crie a branch no $GITHUB_REPOSITORY (ver CONTRIBUTING.md)."
+          exit 1
+
+  # Procura credenciais em todo o histórico. O check:secrets do job `lint` só
+  # conhece .env e URLs do Supabase; este conhece também tokens e chaves de API.
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Usa o programa direto: a gitleaks-action exige licença em organizações.
+      - name: Procurar credenciais
+        env:
+          VERSION: '8.30.1'
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          file="gitleaks_${VERSION}_linux_x64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$file" "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/$file"
+          echo "$SHA256  $RUNNER_TEMP/$file" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git . --config .gitleaks.toml --redact --no-banner
+
   lint:
     name: lint
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -84,6 +121,7 @@ jobs:
   build:
     name: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -108,6 +146,7 @@ jobs:
   unit-tests:
     name: unit-tests
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -135,16 +174,7 @@ jobs:
   e2e-tests:
     name: e2e-tests
     runs-on: ubuntu-latest
-    # Os e2e-specs sobem o AppModule inteiro via TestingModule (ver
-    # test/test-app.helper.ts), o que dispara a validação de env do
-    # ConfigModule.forRoot() antes mesmo de qualquer mock do Prisma entrar em
-    # ação. Não existe .env no runner (é gitignorado, nunca commitado), então
-    # precisamos de valores fake aqui — a conexão real nunca é aberta, o
-    # PrismaService é sempre sobrescrito por um mock nos testes e2e.
-    env:
-      CORS_ORIGINS: 'http://localhost:3000'
-      DATABASE_URL: 'postgresql://user:password@localhost:5432/postgres'
-      DIRECT_URL: 'postgresql://user:password@localhost:5432/postgres'
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -172,6 +202,7 @@ jobs:
   db-schema:
     name: db-schema
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -193,15 +224,12 @@ jobs:
   # Único teste contra um Postgres DE VERDADE (os demais mockam o Prisma): sobe
   # o banco local com o seed, inicia a API compilada e roda o smoke test. Pega
   # SQL cru quebrado, seed incompatível com o schema e vazamento de evento não
-  # publicado — e garante que o `pnpm db:up` dos voluntários funciona.
+  # publicado — e garante que o `pnpm db:up` dos voluntários funciona. Roda sem
+  # nenhuma variável de ambiente, como no computador de quem acabou de clonar.
   smoke-local:
     name: smoke-local
     runs-on: ubuntu-latest
-    env:
-      PORT: '3000'
-      CORS_ORIGINS: 'http://localhost:3000'
-      DATABASE_URL: 'postgresql://public_api_readonly:readonly_local@127.0.0.1:5433/postgres'
-      DIRECT_URL: 'postgresql://public_api_readonly:readonly_local@127.0.0.1:5433/postgres'
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -241,13 +269,42 @@ jobs:
           docker compose logs db
           cat api.log || true
 
+  # Liga banco e API só com o Docker, como no README, e testa a API.
+  ambiente-local:
+    name: ambiente-local
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Ligar o ambiente
+        run: docker compose up -d --build --wait
+
+      - name: Smoke test
+        run: node scripts/smoke-local.mjs
+
+      - name: Logs em caso de falha
+        if: failure()
+        run: docker compose logs --tail 80
+
   # Gera a release estável vX.Y.Z a partir dos commits (Conventional Commits),
   # depois que todo o CI passou. Só roda em push (merge de PR) para a main.
   # Configuração em .releaserc.json; detalhes no CONTRIBUTING.md.
   release:
     name: release
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [lint, auditoria, build, unit-tests, e2e-tests, db-schema, smoke-local]
+    needs:
+      - same-repo
+      - gitleaks
+      - lint
+      - auditoria
+      - build
+      - unit-tests
+      - e2e-tests
+      - db-schema
+      - smoke-local
+      - ambiente-local
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # O GITHUB_TOKEN deste job continua somente leitura: a tag e a

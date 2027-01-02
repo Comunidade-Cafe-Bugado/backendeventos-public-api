@@ -28,6 +28,6 @@
 - [ ] `pnpm test:cov` passa e mantém a cobertura mínima dos módulos exigidos (events/tags/contributors/gallery)
 - [ ] `pnpm test:e2e` passa
 - [ ] Nenhum segredo, credencial ou `.env` real foi commitado
-- [ ] Mensagens de commit seguem Conventional Commits
+- [ ] Título e commits seguem Conventional Commits, em português e sem `Co-Authored-By`
 - [ ] Esta PR tem como base a branch `develop` (ou é um `hotfix/*` indo direto para `main`)
 - [ ] Documentação/comentários relevantes foram atualizados, se necessário

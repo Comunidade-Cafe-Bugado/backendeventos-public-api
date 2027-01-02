@@ -4,3 +4,5 @@
 *.sh  text eol=lf
 *.mjs text eol=lf
 docker-compose.yml text eol=lf
+# Os hooks rodam em sh e quebram com CRLF.
+.husky/* text eol=lf
