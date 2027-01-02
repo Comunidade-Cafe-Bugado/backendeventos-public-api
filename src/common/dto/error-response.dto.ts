@@ -5,10 +5,14 @@ import { ApiProperty } from '@nestjs/swagger';
  * para documentar o Swagger: se o filtro mudar o corpo do erro, mude aqui.
  */
 export class ErrorResponseDto {
-  @ApiProperty({ example: 404 })
+  @ApiProperty({ description: 'Código HTTP do erro.', example: 404 })
   statusCode!: number;
 
-  @ApiProperty({ format: 'date-time' })
+  @ApiProperty({
+    format: 'date-time',
+    description: 'Quando o erro aconteceu, em UTC.',
+    example: '2027-01-02T12:00:00.000Z',
+  })
   timestamp!: string;
 
   @ApiProperty({

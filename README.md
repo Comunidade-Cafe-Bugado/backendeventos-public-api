@@ -15,6 +15,24 @@ API somente leitura que fornece os dados do [site de eventos](https://github.com
 - Cache HTTP e limite de requisições por IP
 - Acesso ao banco com uma role que só permite leitura
 
+## Como usar
+
+A API é aberta e não pede chave. Por exemplo, para ver os 5 próximos eventos:
+
+```bash
+curl "https://v3.api.eventoscafebugado.cafebugado.com.br/events/upcoming?limit=5"
+```
+
+| Rota | O que devolve |
+|---|---|
+| `/events/upcoming` | Próximos eventos |
+| `/events/published` | Todos os publicados, com filtro por cidade e modalidade |
+| `/events/slug/{slug}/detail` | Um evento com as tags |
+| `/tags` | Tags |
+| `/gallery/albums/public` | Álbuns de fotos |
+
+O limite é de 60 requisições por minuto por IP. As outras rotas, os parâmetros e os campos estão no [`/docs`](https://v3.api.eventoscafebugado.cafebugado.com.br/docs).
+
 ## Tecnologias
 
 Node.js, NestJS, TypeScript, Prisma, PostgreSQL (Supabase), Vitest e Docker.

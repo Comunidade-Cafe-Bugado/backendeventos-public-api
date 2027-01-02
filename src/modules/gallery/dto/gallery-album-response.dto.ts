@@ -5,29 +5,61 @@ import { GalleryFotoResponseDto } from './gallery-foto-response.dto';
 import { resolveProfileName } from './resolve-profile-name';
 
 export class GalleryAlbumResponseDto {
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({
+    format: 'uuid',
+    description: 'Identificador do álbum.',
+    example: '55555555-5555-4555-8555-000000000001',
+  })
   id!: string;
 
-  @ApiProperty({ type: String, nullable: true })
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'Nome do evento. Vazio (null) se o álbum não tiver evento ou se ele não estiver publicado.',
+    example: 'Hackathon passado (exemplo)',
+  })
   evento_nome!: string | null;
 
   @ApiProperty({
     type: String,
     nullable: true,
-    description: 'Formato DD/MM/YYYY — texto livre, não é ISO date',
+    description:
+      'Data no formato DD/MM/YYYY. É texto livre, não uma data ISO. Segue a mesma regra de `evento_nome`.',
+    example: '10/12/2026',
   })
   evento_data!: string | null;
 
-  @ApiProperty({ type: String, nullable: true })
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Nome da comunidade do álbum.',
+    example: 'Comunidade Exemplo',
+  })
   comunidade_nome!: string | null;
 
-  @ApiProperty({ type: String, nullable: true })
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Nome de quem criou o álbum.',
+    example: 'Pessoa Exemplo Um',
+  })
   created_by_nome!: string | null;
 
-  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description: 'Quando o álbum foi criado, em UTC.',
+    example: '2026-12-12T12:00:00.000Z',
+  })
   created_at!: Date | null;
 
-  @ApiProperty({ type: GalleryFotoResponseDto, isArray: true })
+  @ApiProperty({
+    type: GalleryFotoResponseDto,
+    isArray: true,
+    description: 'Fotos do álbum, na ordem de exibição.',
+  })
   fotos!: GalleryFotoResponseDto[];
 
   static from(
