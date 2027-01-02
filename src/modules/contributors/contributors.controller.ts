@@ -20,7 +20,11 @@ export class ContributorsController {
 
   @ApiSummary('Lista as pessoas que contribuíram com a comunidade')
   @Get()
-  @ApiOkResponse({ type: ContributorResponseDto, isArray: true })
+  @ApiOkResponse({
+    type: ContributorResponseDto,
+    isArray: true,
+    description: 'Pessoas em ordem alfabética, até 100.',
+  })
   findAll(): Promise<ContributorResponseDto[]> {
     return this.contributorsService.findAll();
   }

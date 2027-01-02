@@ -20,7 +20,11 @@ export class GalleryController {
 
   @ApiSummary('Lista os álbuns públicos com as fotos')
   @Get('albums/public')
-  @ApiOkResponse({ type: GalleryAlbumResponseDto, isArray: true })
+  @ApiOkResponse({
+    type: GalleryAlbumResponseDto,
+    isArray: true,
+    description: 'Álbuns do mais recente para o mais antigo, até 100.',
+  })
   findPublicAlbums(): Promise<GalleryAlbumResponseDto[]> {
     return this.galleryService.getPublicAlbums();
   }
