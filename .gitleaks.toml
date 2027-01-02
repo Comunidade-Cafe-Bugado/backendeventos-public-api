@@ -1,0 +1,17 @@
+# Configuração do gitleaks (job do CI). Ver "Credenciais" no CONTRIBUTING.md.
+# Usa as regras padrão e acrescenta o endereço do Postgres com senha, que elas não pegam.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "postgres-connection-string"
+description = "Endereço do Postgres com senha (ex.: DATABASE_URL do Supabase)"
+regex = '''postgres(?:ql)?://[^:\s/"'`@]+:([^@\s"'`]+)@[^\s"'`]+'''
+secretGroup = 1
+keywords = ["postgres://", "postgresql://"]
+
+  # Senhas de exemplo da documentação e dos testes, e a do banco local (pública).
+  [[rules.allowlists]]
+  regexTarget = "secret"
+  regexes = ['''^(readonly_local|postgres|senha|SENHA|password|pass|segredo|\[YOUR-PASSWORD\]|DEFINA-UMA-SENHA-FORTE|\$\{[A-Z_]+\}|<[^>]+>)$''']

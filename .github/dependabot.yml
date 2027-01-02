@@ -98,3 +98,20 @@ updates:
     commit-message:
       prefix: "chore"
       include: "scope"
+
+  # Imagem do Dockerfile, usada só no ambiente local.
+  - package-ecosystem: "docker"
+    directory: "/"
+    target-branch: "develop"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    ignore:
+      # O Node muda num PR próprio, junto com o .nvmrc e o CI.
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "chore"
+      include: "scope"

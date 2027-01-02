@@ -21,23 +21,33 @@ Node.js, NestJS, TypeScript, Prisma, PostgreSQL (Supabase), Vitest e Docker.
 
 ## Como rodar
 
-Você precisa do [Node.js](https://nodejs.org/) 22, do [pnpm](https://pnpm.io/pt/installation) e do [Docker](https://www.docker.com/). O banco local já vem com dados fictícios, sem precisar de credenciais.
+Você só precisa do [Docker](https://www.docker.com/products/docker-desktop/). O banco já vem com dados fictícios, sem credenciais, sem `.env` e sem contato com a produção.
 
 ```bash
 git clone https://github.com/Comunidade-Cafe-Bugado/backendeventos-public-api.git
 cd backendeventos-public-api
+docker compose up --build
+```
+
+A primeira vez demora alguns minutos, por causa dos downloads. Quando terminar, abra http://localhost:3000/docs. Mudanças na pasta `src` são recarregadas sozinhas.
+
+Para rodar a API fora do Docker, com o [Node.js](https://nodejs.org/) 22 e o [pnpm](https://pnpm.io/pt/installation), ligue só o banco:
+
+```bash
 pnpm install
-cp .env.example .env
 pnpm db:up
 pnpm start:dev
 ```
 
-Abra http://localhost:3000/docs. As variáveis de ambiente estão descritas no [`.env.example`](.env.example).
+Os testes e o commit também pedem o Node.js e o `pnpm install`.
 
 ## Comandos
 
 | Comando | O que faz |
 |---|---|
+| `docker compose up --build` | Inicia o banco e a API |
+| `docker compose down` | Desliga e guarda os dados |
+| `docker compose down -v` | Desliga e apaga os dados locais, para recomeçar do zero |
 | `pnpm start:dev` | Inicia a API em modo de desenvolvimento |
 | `pnpm build` | Gera a versão de produção |
 | `pnpm db:up` | Sobe o banco local |
