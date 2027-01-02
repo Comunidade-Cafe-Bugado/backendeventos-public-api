@@ -175,18 +175,15 @@ O seed cobre de propósito os casos das regras da API: eventos `rascunho`,
 com data "A definir", álbum de galeria ligado a rascunho etc. **Nunca coloque
 dados reais da produção no seed**, porque o repositório é público.
 
-### Quando mudar o `schema.prisma`
+### Quando mudar o banco
 
-Na mesma PR:
+Vai criar ou mudar uma tabela, uma coluna ou os dados fictícios? Siga o guia de
+[banco de dados](docs/BANCO_DE_DADOS.md), do seu computador até a produção. Em
+resumo:
 
-1. `pnpm db:schema` para regenerar o `01-schema.sql` (o job `db-schema` do CI
-   falha se você esquecer).
-2. Coluna nova `NOT NULL` sem default? Inclua-a nos `INSERT` do `04-seed.sql`.
-   Senão o banco não sobe (o job `smoke-local` do CI também pega isso).
-3. CHECK constraint ou default novo no banco real? Atualize o `02-constraints.sql`.
-4. `pnpm db:reset && pnpm start:dev` e depois `pnpm test:smoke`. Se mudou a
-   quantidade de registros do seed, ajuste as contagens em
-   `scripts/smoke-local.mjs`.
+- tabelas e colunas nascem em uma migração do `eventosBackend`; aqui o
+  `schema.prisma` acompanha, com `pnpm db:schema` e `pnpm db:reset`;
+- a migração precisa estar em produção **antes** do merge na `develop`.
 
 Depois de um `git pull` que mexeu em `docker/postgres/init/`, rode
 `pnpm db:reset`. O volume antigo não é atualizado sozinho.
@@ -250,8 +247,10 @@ Em preview e produção, a API não usa os valores locais: ela não sobe se
 for local. O log da Vercel mostra quais variáveis corrigir, sem mostrar os
 valores. A regra fica em `src/config/env.validation.ts` e `src/config/ambiente.ts`.
 
-Criou uma variável obrigatória? Cadastre na Vercel **antes** do merge e dê a ela
-um valor local em `ambiente.ts`, para ninguém precisar de `.env`.
+Criou uma variável obrigatória? Cadastre na Vercel **antes** do merge, em Production
+e em Preview **só na branch `develop`**, e dê a ela um valor local em `ambiente.ts`,
+para ninguém precisar de `.env`. Os outros previews ficam sem as variáveis, e
+respondem 500, de propósito: eles rodam código ainda não revisado.
 
 ### Proteções contra vazamento
 
@@ -274,6 +273,20 @@ Para rodar o `check-secrets` no repositório inteiro: `pnpm check:secrets`.
 Se uma credencial chegou a ser commitada, **tirá-la do arquivo não basta**: ela
 continua no histórico do Git. Avise quem administra o banco para **trocar a
 senha** imediatamente.
+
+### Como trocar a senha do banco
+
+Por quem tem acesso à Vercel e ao Supabase. A senha antiga para de valer na hora,
+então a API fica fora do ar até o redeploy terminar:
+
+1. Na Vercel, salve os novos `DATABASE_URL` e `DIRECT_URL` em **Production** e em
+   **Preview** (branch `develop`). Eles só entram no próximo deploy.
+2. No SQL Editor do Supabase, troque a senha do usuário `public_api_readonly`.
+3. Faça o **Redeploy** de Production e da `develop`.
+4. Abra o `/health` dos dois.
+
+Depois disso, o **Instant Rollback** para um deploy anterior não funciona: ele usa a
+senha antiga.
 
 ## Rodando localmente antes de abrir a PR
 
