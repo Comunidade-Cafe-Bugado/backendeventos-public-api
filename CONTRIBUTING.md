@@ -83,10 +83,10 @@ A versão é calculada pelos commits desde a última release:
 
 | Commits                                                   | Próxima versão                  |
 |-----------------------------------------------------------|---------------------------------|
-| só `fix:` / `perf:` / `revert:`                           | patch: `0.2.0` → `0.2.1`        |
+| só `fix:` / `perf:` / `refactor:` / `revert:`             | patch: `0.2.0` → `0.2.1`        |
 | algum `feat:`                                             | minor: `0.2.1` → `0.3.0`        |
 | `feat!:` ou rodapé `BREAKING CHANGE:`                     | minor enquanto estivermos em `0.x`: `0.3.0` → `0.4.0` |
-| só `chore` / `docs` / `test` / `ci` / `style` / `refactor` / `build` | **nenhuma release**   |
+| só `chore` / `docs` / `test` / `ci` / `style` / `build` | **nenhuma release**                |
 
 > Enquanto a API não estabilizar, breaking change **não** leva a `1.0.0`. Ir
 > para `1.0.0` é uma decisão do time: remover a regra
@@ -248,9 +248,11 @@ for local. O log da Vercel mostra quais variáveis corrigir, sem mostrar os
 valores. A regra fica em `src/config/env.validation.ts` e `src/config/ambiente.ts`.
 
 Criou uma variável obrigatória? Cadastre na Vercel **antes** do merge, em Production
-e em Preview **só na branch `develop`**, e dê a ela um valor local em `ambiente.ts`,
-para ninguém precisar de `.env`. Os outros previews ficam sem as variáveis, e
-respondem 500, de propósito: eles rodam código ainda não revisado.
+e em Preview, e dê a ela um valor local em `ambiente.ts`, para ninguém precisar de
+`.env`.
+
+Em Preview, use só valores de desenvolvimento, como o banco `eventos-dev`. Os previews
+rodam código ainda não revisado e **nunca** podem receber uma credencial de produção.
 
 ### Proteções contra vazamento
 
@@ -276,14 +278,17 @@ senha** imediatamente.
 
 ### Como trocar a senha do banco
 
-Por quem tem acesso à Vercel e ao Supabase. A senha antiga para de valer na hora,
-então a API fica fora do ar até o redeploy terminar:
+Por quem tem acesso à Vercel e ao Supabase. Produção e `eventos-dev` têm senhas
+diferentes: troque só a do banco afetado. A senha antiga para de valer na hora, então a
+API fica fora do ar até o redeploy terminar:
 
-1. Na Vercel, salve os novos `DATABASE_URL` e `DIRECT_URL` em **Production** e em
-   **Preview** (branch `develop`). Eles só entram no próximo deploy.
-2. No SQL Editor do Supabase, troque a senha do usuário `public_api_readonly`.
-3. Faça o **Redeploy** de Production e da `develop`.
-4. Abra o `/health` dos dois.
+1. Na Vercel, salve os novos `DATABASE_URL` e `DIRECT_URL` em **Production**, para o
+   banco de produção, ou em **Preview**, para o `eventos-dev`. Eles só entram no
+   próximo deploy.
+2. No SQL Editor do projeto certo do Supabase, troque a senha do usuário
+   `public_api_readonly`.
+3. Faça o **Redeploy** de Production ou da `develop`.
+4. Abra o `/health` do ambiente que mudou.
 
 Depois disso, o **Instant Rollback** para um deploy anterior não funciona: ele usa a
 senha antiga.
